@@ -1,0 +1,8 @@
+{
+  "name": "Snow White Studio",
+  "short_name": "Snow Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0a12",
+  "theme_color": "#0b0a12"
+}
