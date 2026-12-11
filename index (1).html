@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0a12">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b0a12'/><text y='.9em' x='12' font-size='74'>❄️</text></svg>">
+<title>Snow White Studio v7.3 — All 5 Episodes</title>
+<style>
+  :root{--bg:#0b0a12;--panel:rgba(15,13,24,.94);--card:rgba(255,255,255,.06);--border:rgba(255,255,255,.12);--accent:#c84bff;--cyan:#38d9ff;--red:#ff3b5c;--text:#f3f1fa;--muted:#9c96b3}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif}
+  #viewport{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+  .topbar{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:6px;z-index:20;pointer-events:none}
+  .topbar>*{pointer-events:auto}
+  .brand{background:var(--panel);border:1px solid var(--border);backdrop-filter:blur(10px);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .top-btns{display:flex;gap:5px}
+  .icon-btn{background:var(--panel);color:var(--text);border:1px solid var(--border);backdrop-filter:blur(10px);border-radius:999px;padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  .icon-btn.primary{background:linear-gradient(135deg,#8b3dff,#d938c7);border-color:transparent}
+  #recBadge{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(220,20,55,.92);color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;z-index:40;display:none}
+  #subBox{position:fixed;bottom:43dvh;left:50%;transform:translateX(-50%);max-width:92vw;background:rgba(8,7,14,.74);color:#f7f4ff;padding:7px 14px;border-radius:8px;font-size:14px;font-weight:700;text-align:center;line-height:1.35;text-shadow:0 1px 4px #000,0 0 2px #000;border-bottom:2px solid rgba(56,217,255,.55);z-index:15;display:none;pointer-events:none;transition:bottom .2s}
+  .dock.hidden-ui ~ #subBox{bottom:26px}
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;transition:transform .25s ease}
+  .dock.hidden-ui{transform:translateY(105%)}
+  .sheet{background:var(--panel);border-top:1px solid var(--border);backdrop-filter:blur(14px);border-radius:18px 18px 0 0;overflow:hidden}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 8px;gap:4px}
+  .tabs{display:flex;gap:3px;overflow-x:auto;flex:1}
+  .tab{background:transparent;color:var(--muted);border:none;padding:8px 9px;font-size:12px;font-weight:700;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+  .tab.active{color:var(--text);border-bottom-color:var(--cyan)}
+  .collapse-btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+  .sheet-body{max-height:37dvh;overflow-y:auto;padding:10px 12px 14px 12px;transition:max-height .2s ease}
+  .sheet.collapsed .sheet-body{max-height:0;padding-top:0;padding-bottom:0;overflow:hidden}
+  .pane{display:none;flex-direction:column;gap:9px}.pane.active{display:flex}
+  .sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--cyan);margin-top:2px}
+  .pill-row{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer}
+  .pill.active{background:rgba(200,75,255,.30);border-color:var(--accent);color:#fff}
+  .pill.rec{background:rgba(255,59,92,.28);border-color:var(--red);color:#fff}
+  .slider-row{display:grid;grid-template-columns:116px 1fr 42px;align-items:center;gap:8px;font-size:12px}
+  .slider-row label{color:#dad6eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slider-row span{text-align:right;color:var(--muted);font-size:11px}
+  input[type=range]{width:100%;accent-color:var(--cyan);height:22px}
+  select,input[type=text],textarea{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;width:100%;font-family:inherit}
+  textarea{min-height:68px;font-family:ui-monospace,monospace;font-size:11px;resize:vertical}
+  select option{background:#161322;color:#fff}
+  .row-inline{display:flex;gap:6px;align-items:center}
+  #toast{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:rgba(15,12,25,.94);border:1px solid var(--cyan);color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;z-index:35;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+  #toast.show{opacity:1}
+  #loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:50;padding:24px;text-align:center}
+  .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.15);border-top-color:var(--cyan);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #showUiBtn{position:fixed;bottom:14px;right:14px;z-index:25;display:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loader">
+  <div class="spin" id="loaderSpin"></div>
+  <div id="loaderTxt" style="font-size:13px;color:#cfc9e6">Waking All-5-Episode Snow White…</div>
+  <div id="vaultBox" style="display:none;flex-direction:column;align-items:center;gap:12px;max-width:300px">
+    <div style="font-size:20px;font-weight:800">❄️ Snow White Studio v7.3</div>
+    <div style="font-size:12px;color:#a59fbf;line-height:1.5">Select <b>SnowWhite_All5Ep_Fast.glb</b> from your phone. Stored privately on your device forever!</div>
+    <button id="btnPickFirst" class="icon-btn primary" style="padding:12px 22px;font-size:14px">📂 Load All-5-Ep MasterV3 (.glb)</button>
+  </div>
+</div>
+<input id="glbInput" type="file" accept=".glb" style="display:none" />
+
+<canvas id="viewport"></canvas>
+<div id="recBadge">● REC 0.0s</div>
+<div id="toast"></div>
+
+<div class="topbar" id="topbar">
+  <div class="brand"><span class="dot"></span>SNOW v7.3 · ALL 5 EP</div>
+  <div class="top-btns">
+    <button class="icon-btn" id="btnSwapGlb">📂</button>
+    <button class="icon-btn" id="btnHideUi">👁 View</button>
+    <button class="icon-btn primary" id="btnPhoto">📸</button>
+  </div>
+</div>
+<button class="icon-btn primary" id="showUiBtn">🎛 Controls</button>
+
+<div class="dock" id="dock">
+  <div class="sheet" id="sheet">
+    <div class="sheet-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="cinema">🎬 Cinema</button>
+        <button class="tab" data-tab="act">🎭 245 Gestures</button>
+        <button class="tab" data-tab="face">😊 18 Moods</button>
+        <button class="tab" data-tab="pose">🧍 221 Poses</button>
+        <button class="tab" data-tab="look">🎨 Look</button>
+        <button class="tab" data-tab="bones">🦴 Bones</button>
+      </div>
+      <button class="collapse-btn" id="btnCollapse">▼</button>
+    </div>
+    <div class="sheet-body">
+      <!-- CINEMA TAB -->
+      <div class="pane active" id="pane-cinema">
+        <div class="sec-title">Pre-Loaded: "A Date — Evening on the Sofa" (Bent-Knee Sit + Natural Lip-Sync!)</div>
+        <textarea id="scriptBox" placeholder="Paste JSON Choreography Script here…"></textarea>
+        <div class="pill-row">
+          <button class="pill active" id="btnRunScript">▶ Play</button>
+          <button class="pill" id="btnFreezeScript">⏸ Freeze</button>
+          <button class="pill rec" id="btnRecord">🎬 Record</button>
+          <button class="pill active" id="btnSubs">💬 Subs: ON</button>
+          <button class="pill active" id="btnAlive">💓 Alive: ON</button>
+          <button class="pill" id="btnClearScript">Free</button>
+        </div>
+        <div class="slider-row"><label>Scene Time</label><input id="sceneScrub" type="range" min="0" max="45" step="0.02" value="0"><span id="sceneTimeVal">0.0s</span></div>
+      </div>
+
+      <!-- 245 GESTURES + NATURAL SYLLABLE LIP-SYNC TAB -->
+      <div class="pane" id="pane-act">
+        <div class="sec-title">💬 Live Syllable-Peak Lip-Sync (Type Anything!)</div>
+        <div class="row-inline">
+          <input id="speakInput" type="text" value="Okay, fair. Remembrance Day definitely doesn't count." />
+          <button class="pill active" id="btnSpeakNow" style="white-space:nowrap">Speak</button>
+        </div>
+        <div class="sec-title">Signature Snow White Gestures (Ep 1–5)</div>
+        <div class="pill-row" id="quickGestures">
+          <button class="pill" data-g="snow_face_blink_add">👁 Blink</button>
+          <button class="pill" data-g="sk55_snow_deepBreath_add">🌬 Breath</button>
+          <button class="pill" data-g="sk55_snowStandB_brushBackHair_add">💇 Brush Hair</button>
+          <button class="pill" data-g="sk55_snowStandA_composesHerself_add">✨ Compose</button>
+          <button class="pill" data-g="sk55_snow_looksatwatch_add">⌚ Watch</button>
+          <button class="pill" data-g="snow_headGesture_nodNoQuick_add">🙅 Shake Head</button>
+          <button class="pill" data-g="snow_headGesture_nodYesQuick_add">👍 Nod Yes</button>
+          <button class="pill" data-g="snow_face_browUpLeftGesture_add">🤨 Left Brow</button>
+          <button class="pill" data-g="snow_headGesture_tiltRight_add">🙂 Tilt Head</button>
+          <button class="pill" data-g="sk55_snowSitInCab_slouch_add">🛋 Lean Back</button>
+          <button class="pill" data-g="sk55_snowSitInCab_leanFwd_add">🛋 Lean Fwd</button>
+          <button class="pill" data-g="sk55_snowSitInCab_leftHandGesture_add">✋ Sit Talk</button>
+        </div>
+        <div class="sec-title">Search All 245 Official Gestures</div>
+        <input id="gestureSearch" type="text" placeholder="Filter (breath, hair, watch, compose, sit, nod, brow, shrug…)" />
+        <div class="row-inline">
+          <select id="gestureSelect"></select>
+          <button class="pill active" id="btnFireGesture" style="white-space:nowrap">▶ Fire</button>
+        </div>
+      </div>
+
+      <!-- 18 MOODS TAB -->
+      <div class="pane" id="pane-face">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="sec-title">All 18 Official Telltale Moods</div>
+          <button class="pill" id="btnResetFace">Reset Face</button>
+        </div>
+        <div id="moodSliders"></div>
+        <div class="sec-title">Subtle Fine Adjustments (Telltale-Safe Limits)</div>
+        <div id="manualFaceSliders"></div>
+      </div>
+
+      <!-- 221 POSES TAB -->
+      <div class="pane" id="pane-pose">
+        <div class="sec-title">Search All 221 Episode 1–5 Body Clips</div>
+        <input id="poseSearch" type="text" placeholder="Filter (sit, stand, walk, jog, hair, breath, crouch, door…)" />
+        <select id="animSelect"></select>
+        <div class="pill-row">
+          <button class="pill active" id="btnPlayPause">⏸ Pause</button>
+          <button class="pill" id="btnStandPose">Stand A</button>
+          <button class="pill" id="btnSitSofa">🛋 Sofa Sit</button>
+          <button class="pill" id="btnSitChair">🪑 Chair Sit</button>
+          <button class="pill" id="btnWalkPose">🚶 Walk</button>
+          <button class="pill" id="btnResetBody">Reset</button>
+        </div>
+        <div class="slider-row"><label>Clip Scrub</label><input id="scrubSlider" type="range" min="0" max="2" step="0.01" value="0"><span id="scrubVal">0.00s</span></div>
+        <div class="sec-title">Live Parent-Space Head &amp; Body</div>
+        <div id="bodySliders"></div>
+      </div>
+
+      <!-- LOOK TAB -->
+      <div class="pane" id="pane-look">
+        <div class="sec-title">Exact Telltale Game 54 Style</div>
+        <div class="pill-row" id="stylePills">
+          <button class="pill active" data-style="wolf">🐺 Wolf Among Us</button>
+          <button class="pill" data-style="graphic">🖤 Graphic Black</button>
+        </div>
+        <div class="slider-row"><label>✒️ 2K Ink Lines</label><input id="inkLineSlider" type="range" min="0" max="1" step="0.02" value="1.0"><span id="inkLineVal">100%</span></div>
+        <div class="slider-row"><label>🖤 Graphic Black</label><input id="gBlackSlider" type="range" min="0" max="0.95" step="0.02" value="0.48"><span id="gBlackVal">48%</span></div>
+        <div class="slider-row"><label>📐 Hull Outline</label><input id="outlineSlider" type="range" min="0" max="0.0038" step="0.0001" value="0.0020"><span id="outlineVal">2.0</span></div>
+        <div class="slider-row"><label>👁️ Eye Boost</label><input id="eyePopSlider" type="range" min="0" max="0.6" step="0.02" value="0.0"><span id="eyePopVal">0%</span></div>
+        <div class="sec-title">Lighting</div>
+        <div class="pill-row" id="lightPills">
+          <button class="pill" data-light="studio">⚪ Clean Studio</button>
+          <button class="pill active" data-light="office">Business Office</button>
+          <button class="pill" data-light="noir">Fabletown Noir</button>
+          <button class="pill" data-light="rain">Neon Rain</button>
+          <button class="pill" data-light="hallway">Woodlands Hall</button>
+        </div>
+        <div class="slider-row"><label>Key Light Angle</label><input id="lightAngle" type="range" min="-180" max="180" step="1" value="32"><span id="lightAngleVal">32°</span></div>
+        <div class="sec-title">Auto-Height Camera Framing</div>
+        <div class="pill-row" id="camPills">
+          <button class="pill" data-cam="closeup">Close-Up</button>
+          <button class="pill active" data-cam="portrait">Portrait</button>
+          <button class="pill" data-cam="waist">Waist-Up</button>
+          <button class="pill" data-cam="full">Full Body</button>
+          <button class="pill" data-cam="side">3/4 Noir</button>
+        </div>
+        <div class="slider-row"><label>Telephoto FOV</label><input id="fovSlider" type="range" min="18" max="45" step="1" value="25"><span id="fovVal">25°</span></div>
+      </div>
+
+      <!-- 113 BONES TAB -->
+      <div class="pane" id="pane-bones">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="sec-title">Surgical Control (All 113 Bones)</div>
+          <button class="pill" id="btnResetBone">Reset Bone</button>
+        </div>
+        <input id="boneSearch" type="text" placeholder="Filter bone…" />
+        <select id="boneSelect"></select>
+        <div class="slider-row"><label>Rotate X</label><input id="bRx" type="range" min="-70" max="70" step="1" value="0"><span id="bRxV">0°</span></div>
+        <div class="slider-row"><label>Rotate Y</label><input id="bRy" type="range" min="-70" max="70" step="1" value="0"><span id="bRyV">0°</span></div>
+        <div class="slider-row"><label>Rotate Z</label><input id="bRz" type="range" min="-70" max="70" step="1" value="0"><span id="bRzV">0°</span></div>
+        <div class="slider-row"><label>Move X (mm)</label><input id="bPx" type="range" min="-15" max="15" step="0.5" value="0"><span id="bPxV">0</span></div>
+        <div class="slider-row"><label>Move Y (mm)</label><input id="bPy" type="range" min="-15" max="15" step="0.5" value="0"><span id="bPyV">0</span></div>
+        <div class="slider-row"><label>Move Z (mm)</label><input id="bPz" type="range" min="-15" max="15" step="0.5" value="0"><span id="bPzV">0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="subBox"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const canvas = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x130e14);
+const camera = new THREE.PerspectiveCamera(25, window.innerWidth / window.innerHeight, 0.05, 30);
+camera.position.set(0.14, 1.54, 1.05);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.target.set(0, 1.51, 0.01); controls.minDistance = 0.28; controls.maxDistance = 4.5; controls.update();
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(3.5, 48), new THREE.MeshBasicMaterial({ color: 0x100b11 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const whiteTex = new THREE.DataTexture(new Uint8Array([255,255,255,255]), 1, 1, THREE.RGBAFormat);
+whiteTex.needsUpdate = true;
+
+// === EXACT GAME 54 SHADER UNIFORMS (uEyePop = 0.0 -> Authentic Untouched Steel-Blue Eyes!) ===
+const G54 = {
+  uKeyDir:          { value: new THREE.Vector3(0.50, 0.44, 0.74).normalize() },
+  uKeyColor:        { value: new THREE.Color(1.02, 0.90, 0.78) },
+  uRimDir:          { value: new THREE.Vector3(-0.55, 0.34, -0.76).normalize() },
+  uRimColor:        { value: new THREE.Color(0.55, 0.72, 1.05) },
+  uAmbientSky:      { value: new THREE.Color(0.32, 0.30, 0.40) },
+  uAmbientGround:   { value: new THREE.Color(0.14, 0.10, 0.16) },
+  uShadowTint:      { value: new THREE.Color(0.70, 0.62, 0.80) },
+  uInkColor:        { value: new THREE.Color(0.04, 0.02, 0.05) },
+  uBandThreshold:   { value: 0.40 }, uBandLow: { value: 0.30 }, uBandSoft: { value: 0.02 }, uBandSmooth: { value: 0.35 },
+  uWrap:            { value: 0.10 }, uNmapInf: { value: 0.55 },
+  uRimStrength:     { value: 0.35 }, uRimThreshold: { value: 0.62 },
+  uSpecThreshold:   { value: 0.80 }, uSpecStrength: { value: 0.65 },
+  uInkLineStrength: { value: 1.00 }, uGraphicBlack: { value: 0.48 },
+  uInkThresh:       { value: 0.04 }, uInkKeyWrap: { value: 0.12 }, uInkSoft: { value: 0.008 },
+  uEyePop:          { value: 0.00 }, uExposure: { value: 1.04 }, uSat: { value: 1.15 }, uContrast: { value: 1.12 },
+};
+const hullUniform = { value: new THREE.Vector4(0.0020, 0.25, 1.8, window.innerWidth / window.innerHeight) };
+const hullColorUniform = { value: new THREE.Color(0.03, 0.02, 0.04) };
+
+const TWAU_VERT = `
+#include <common>
+#include <skinning_pars_vertex>
+attribute vec2 uv1;
+attribute vec4 tangent;
+varying vec2 vUv0; varying vec2 vUv1; varying vec3 vWorldPos; varying vec3 vWorldNormal; varying vec4 vWorldTangent;
+void main() {
+  vUv0 = uv; vUv1 = uv1;
+  vec3 objectNormal = vec3(normal); vec3 transformed = vec3(position);
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  vec3 objectTangent = tangent.xyz;
+  #ifdef USE_SKINNING
+    objectTangent = (skinMatrix * vec4(objectTangent, 0.0)).xyz;
+  #endif
+  #include <skinning_vertex>
+  vec4 wp = modelMatrix * vec4(transformed, 1.0);
+  vWorldPos = wp.xyz;
+  vWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+  vWorldTangent = vec4(mat3(modelMatrix) * objectTangent, tangent.w);
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}`;
+
+const TWAU_FRAG = `
+uniform sampler2D uTex; uniform sampler2D uNmap; uniform sampler2D uInkTex;
+uniform float uHasNmap; uniform float uHasInk; uniform float uClampInk; uniform float uMatSpecScale;
+uniform float uIsEye; uniform float uIsLash; uniform float uAlphaCut;
+uniform vec3 uKeyDir; uniform vec3 uKeyColor; uniform vec3 uRimDir; uniform vec3 uRimColor;
+uniform vec3 uAmbientSky; uniform vec3 uAmbientGround; uniform vec3 uShadowTint; uniform vec3 uInkColor;
+uniform float uBandThreshold; uniform float uBandLow; uniform float uBandSoft; uniform float uBandSmooth;
+uniform float uWrap; uniform float uNmapInf; uniform float uRimStrength; uniform float uRimThreshold;
+uniform float uSpecThreshold; uniform float uSpecStrength; uniform float uInkLineStrength;
+uniform float uGraphicBlack; uniform float uInkThresh; uniform float uInkKeyWrap; uniform float uInkSoft;
+uniform float uEyePop; uniform float uExposure; uniform float uSat; uniform float uContrast;
+varying vec2 vUv0; varying vec2 vUv1; varying vec3 vWorldPos; varying vec3 vWorldNormal; varying vec4 vWorldTangent;
+
+float band(float x) {
+  float v = mix(uBandLow, 1.0, smoothstep(uBandThreshold - uBandSoft, uBandThreshold + uBandSoft, x));
+  return mix(v, x, uBandSmooth);
+}
+vec3 toneMap(vec3 c) {
+  const float knee = 0.75; vec3 over = max(c - knee, 0.0);
+  return min(c, vec3(knee)) + (1.0 - knee) * (1.0 - exp(-over / (1.0 - knee)));
+}
+float sharpInk(float v) {
+  float w = clamp(fwidth(v) * 1.5, 0.01, 0.5);
+  return clamp((v - (0.5 - w)) / (2.0 * w), 0.0, 1.0);
+}
+void main() {
+  vec4 texel = texture2D(uTex, vUv0);
+  if (texel.a < uAlphaCut) discard;
+  vec3 albedo = texel.rgb;
+  if (uIsLash > 0.5) { gl_FragColor = vec4(vec3(0.025, 0.018, 0.03), texel.a); return; }
+  vec3 geo = length(vWorldNormal) > 0.05 ? normalize(vWorldNormal) : vec3(0.0, 1.0, 0.0);
+  vec3 n = geo;
+  if (uHasNmap > 0.5 && length(vWorldTangent.xyz) > 0.05) {
+    vec3 tsn = texture2D(uNmap, vUv0).rgb * 2.0 - 1.0;
+    vec3 t = normalize(vWorldTangent.xyz - geo * dot(geo, vWorldTangent.xyz));
+    vec3 b = cross(geo, t) * (vWorldTangent.w < 0.0 ? -1.0 : 1.0);
+    n = normalize(mix(geo, normalize(mat3(t, b, geo) * tsn), uNmapInf));
+  }
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  vec3 L = normalize(uKeyDir); vec3 LR = normalize(uRimDir);
+  if (uHasInk > 0.5 && uInkLineStrength > 0.001) {
+    float paper = 1.0;
+    bool inRange = (uClampInk < 0.5) || (vUv1.x > 0.002 && vUv1.x < 0.998 && vUv1.y > 0.002 && vUv1.y < 0.998);
+    if (inRange) paper = sharpInk(texture2D(uInkTex, vUv1).r);
+    albedo *= 1.0 - (1.0 - paper) * uInkLineStrength;
+  }
+  if (uIsEye > 0.5) {
+    // 100% authentic untouched Telltale steel-blue eye color at uEyePop = 0.0!
+    float irisMask = smoothstep(0.012, 0.07, albedo.b - albedo.r);
+    albedo += vec3(0.01, 0.08, 0.14) * irisMask * uEyePop;
+    float ndlE = max(dot(geo, L), 0.0);
+    vec3 ambE = mix(vec3(0.44), vec3(0.62), uEyePop) * mix(uShadowTint, vec3(1.0), 0.65);
+    vec3 colE = albedo * (ambE + uKeyColor * (0.50 + 0.50 * ndlE));
+    float glint = smoothstep(0.96, 0.988, max(dot(geo, normalize(L + V)), 0.0));
+    colE += vec3(0.95) * glint * (0.65 + 0.25 * uEyePop);
+    colE = pow(toneMap(colE * uExposure), vec3(1.0 / 2.2));
+    colE = mix(vec3(dot(colE, vec3(0.2126, 0.7152, 0.0722))), colE, uSat);
+    gl_FragColor = vec4(clamp((colE - 0.5) * uContrast + 0.5, 0.0, 1.0), 1.0); return;
+  }
+  float ndl = dot(n, L);
+  vec3 diffuse = uKeyColor * band(clamp((ndl + uWrap) / (1.0 + uWrap), 0.0, 1.0));
+  vec3 keyGeo = uKeyColor * max((dot(geo, L) + uInkKeyWrap) / (1.0 + uInkKeyWrap), 0.0);
+  float sKey = smoothstep(uSpecThreshold - 0.05, uSpecThreshold + 0.05, pow(max(dot(n, normalize(L + V)), 0.0), 16.0) * max(ndl, 0.0));
+  float sRim = smoothstep(uSpecThreshold - 0.05, uSpecThreshold + 0.05, pow(max(dot(n, normalize(LR + V)), 0.0), 16.0) * max(dot(n, LR), 0.0));
+  vec3 spec = (uKeyColor * sKey + uRimColor * sRim * 0.6) * uSpecStrength * 0.24 * uMatSpecScale;
+  vec3 ambient = mix(uAmbientGround, uAmbientSky, n.y * 0.5 + 0.5) * uShadowTint;
+  vec3 color = albedo * ambient + albedo * diffuse + spec;
+  float rim = smoothstep(uRimThreshold, uRimThreshold + 0.08, 1.0 - max(dot(n, V), 0.0));
+  color += rim * uRimStrength * clamp(dot(geo, LR) * 0.5 + 0.65, 0.25, 1.0) * (albedo * 1.15 + uRimColor * 0.12);
+  if (uGraphicBlack > 0.001) {
+    float lum = dot(albedo * keyGeo + spec, vec3(0.3, 0.59, 0.11));
+    float soft = max(uInkSoft, 0.001);
+    color = mix(color, uInkColor, uGraphicBlack * (1.0 - clamp((lum - (uInkThresh - 0.5 * soft)) / soft, 0.0, 1.0)));
+  }
+  color = pow(toneMap(color * uExposure), vec3(1.0 / 2.2));
+  color = mix(vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), color, uSat);
+  gl_FragColor = vec4(clamp((color - 0.5) * uContrast + 0.5, 0.0, 1.0), texel.a);
+}`;
+
+// Depth-biased Hull Outline + polygonOffset -> ZERO z-fighting flicker on tightly bent knees/skirts!
+const HULL_VERT = `
+#include <common>
+#include <skinning_pars_vertex>
+uniform vec4 uHull;
+void main() {
+  const float T = 0.606693;
+  vec3 objectNormal = vec3(normal); vec3 transformed = vec3(position);
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  vec4 mvPos = modelViewMatrix * vec4(transformed, 1.0);
+  vec4 clip = projectionMatrix * mvPos;
+  float zc = clamp(-mvPos.z, uHull.y, uHull.z);
+  vec2 k = max(vec2(T * uHull.w, T) * zc, 0.01);
+  vec3 nC = mat3(projectionMatrix) * normalize(normalMatrix * objectNormal);
+  vec2 dir = length(nC.xy) > 1e-5 ? normalize(nC.xy) : vec2(0.0);
+  clip.xy += dir * (uHull.x / k) * clip.w;
+  clip.z = min(clip.w, clip.z + abs(nC.z) * clip.w * 0.0018);
+  gl_Position = clip;
+}`;
+const HULL_FRAG = `uniform vec3 uColor; void main() { gl_FragColor = vec4(uColor, 1.0); }`;
+
+// === ENGINE STATE ===
+let currentModel = null, mixer = null, outlineMeshes = [];
+let bones = {}, boneRestPos = {}, boneRestQuat = {}, basePos = {}, baseQuat = {};
+let baseActions = {}, allClipNames = [], activeBaseAction = null, activeClipName = '';
+let rigMoods = {}, moodNames = [], rigPhonemeDeltas = {}, rigGestures = {};
+let isPlaying = true, aliveMode = true, showSubs = true, lightAzimuth = 32, camLerp = null;
+let activeScript = null, scriptPlaying = false, scriptTime = 0, compiledLines = [];
+let manualGestures = [], manualSpeak = null;
+let isRecording = false, mediaRecorder = null, recordedChunks = [], recCanvas = null, recCtx = null;
+
+const FACE_KEYS = ['browL','browR','furrow','squint','eyeX','eyeY','jaw','smirkL','smirkR','hair'];
+const BODY_KEYS = ['headYaw','headPitch','headTilt','spineYaw','spinePitch','armL','elbowL','armR','elbowR'];
+let moodWeights = {}, liveMoods = {};
+const face = Object.fromEntries(FACE_KEYS.map(k => [k, 0])), liveFace = { ...face };
+const body = Object.fromEntries(BODY_KEYS.map(k => [k, 0])), liveBody = { ...body };
+const rawBoneOffsets = {}; let targetScriptBones = {}; const liveScriptBones = {}, springVel = {};
+
+// === PRE-LOADED "A DATE — EVENING ON THE SOFA" (REAL BENT-KNEE SOFA SIT + UNHURRIED SYLLABLE LIP-SYNC!) ===
+const DATE_SCENE = {
+  title: "A Date — Evening on the Sofa",
+  duration: 45.0,
+  style: "wolf",
+  alive: true,
+  beats: [
+    { t: 0.0,  pose: "idle_snowSitInCab", poseSpeed: 1.0, moods: { NormalA: 0.35 } },
+    { t: 0.7,  moods: { HappyB: 0.32, SurprisedA: 0.14 } },
+    { t: 1.6,  moods: { HappyB: 0.14, ThinkingA: 0.25 } },
+    { t: 2.5,  moods: { SurprisedA: 0.12, HappyB: 0.16 } },
+    { t: 3.6,  moods: { ThinkingB: 0.38, WorriedA: 0.20 } },
+    { t: 5.6,  moods: { WorriedA: 0.24, ThinkingA: 0.28 } },
+    { t: 11.2, moods: { ThinkingA: 0.18, NormalA: 0.28 } },
+    { t: 13.8, moods: { HappyB: 0.28, FlusteredA: 0.20 } },
+    { t: 16.0, moods: { SarcasticA: 0.16, HappyB: 0.24 } },
+    { t: 17.4, moods: { HappyA: 0.58 } },
+    { t: 19.6, moods: { HappyB: 0.52 } },
+    { t: 23.8, moods: { HappyB: 0.30, SadB: 0.16 } },
+    { t: 26.2, moods: { HappyB: 0.34 } },
+    { t: 33.8, moods: { HappyB: 0.42, SarcasticA: 0.24 } },
+    { t: 38.4, moods: { HappyB: 0.54 } },
+    { t: 45.0, moods: { HappyB: 0.40 } }
+  ],
+  gestures: [
+    // Instinctive glance toward dark hallway
+    { t: 1.20, clip: "snow_face_eyesLookLeft_add", w: 0.82, fadeIn: 0.10, fadeOut: 0.28 },
+    { t: 1.38, clip: "snow_headGesture_lookLeft_add", w: 0.60, fadeIn: 0.16, fadeOut: 0.32 },
+    // "A date?" quick brow lift
+    { t: 2.30, clip: "snow_face_browsUpFastGesture_add", w: 0.52, fadeIn: 0.08, fadeOut: 0.24 },
+    // Real Telltale wristwatch glance
+    { t: 3.35, clip: "sk55_snow_looksatwatch_add", w: 0.66, speed: 1.30, fadeIn: 0.30, fadeOut: 0.48 },
+    // "Wait... what about downstairs?" brow furrow + bent-knee sofa hand gesture
+    { t: 5.55, clip: "snow_face_browsDownQuickGesture_add", w: 0.46, fadeIn: 0.10, fadeOut: 0.26 },
+    { t: 6.20, clip: "sk55_snowSitInCab_leftHandGesture_add", w: 0.78, fadeIn: 0.24, fadeOut: 0.38 },
+    // Quietly listening to you talk about Goldilocks & taking his wife on a date
+    { t: 11.4, clip: "sk55_snowSitInCab_weightShiftA_add", w: 0.58, fadeIn: 0.40, fadeOut: 0.55 },
+    { t: 13.0, clip: "snow_face_eyesDartsA_add", w: 0.60, fadeIn: 0.14, fadeOut: 0.26 },
+    { t: 14.8, clip: "snow_headGesture_tiltLeft_add", w: 0.52, fadeIn: 0.22, fadeOut: 0.36 },
+    { t: 16.4, clip: "snow_face_blink_add", w: 0.92, fadeIn: 0.05, fadeOut: 0.10 },
+    // Helpless laugh, leaning back into corner cushions + deep breath + head shake
+    { t: 17.3, clip: "sk55_snowSitInCab_slouch_add", w: 0.62, fadeIn: 0.45, fadeOut: 0.85 },
+    { t: 17.4, clip: "sk55_snow_deepBreath_add", w: 0.50, fadeIn: 0.25, fadeOut: 0.45 },
+    { t: 17.5, clip: "snow_headGesture_nodNoQuick_add", w: 0.70, fadeIn: 0.09, fadeOut: 0.24 },
+    { t: 17.6, clip: "snow_face_blinkSquint_add", w: 0.62, fadeIn: 0.08, fadeOut: 0.24 },
+    // "Okay, fair. Remembrance Day definitely doesn't count."
+    { t: 19.8, clip: "snow_headGesture_tiltRight_add", w: 0.64, fadeIn: 0.22, fadeOut: 0.36 },
+    // Quiet second letting his words reach her
+    { t: 23.6, clip: "snow_headGesture_lookDown_add", w: 0.42, fadeIn: 0.26, fadeOut: 0.38 },
+    { t: 24.5, clip: "snow_face_blink_add", w: 0.92, fadeIn: 0.05, fadeOut: 0.10 },
+    // "And... I guess you're right about downstairs, too." — glance to entryway, then back
+    { t: 26.3, clip: "snow_headGesture_lookLeftQuick_add", w: 0.64, fadeIn: 0.12, fadeOut: 0.26 },
+    { t: 28.4, clip: "snow_headGesture_nodYesQuick_add", w: 0.54, fadeIn: 0.12, fadeOut: 0.24 },
+    { t: 29.8, clip: "sk55_snowSitInCab_weightShiftA_add", w: 0.52, fadeIn: 0.42, fadeOut: 0.55 },
+    // Leaning warmly forward, teasing brow lift + soft seated gesture
+    { t: 33.4, clip: "sk55_snowSitInCab_leanFwd_add", w: 0.72, fadeIn: 0.42, fadeOut: 0.70 },
+    { t: 33.9, clip: "snow_face_browUpLeftGesture_add", w: 0.72, fadeIn: 0.12, fadeOut: 0.28 },
+    { t: 35.0, clip: "sk55_snowSitInCab_leftHandGesture_add", w: 0.75, fadeIn: 0.24, fadeOut: 0.40 },
+    // "Either way... you're washing your face first..."
+    { t: 38.6, clip: "snow_headGesture_tiltLeft_add", w: 0.68, fadeIn: 0.24, fadeOut: 0.42 },
+    { t: 41.6, clip: "snow_headGesture_nodYesQuick_add", w: 0.44, fadeIn: 0.12, fadeOut: 0.24 }
+  ],
+  lines: [
+    { t: 2.35, dur: 1.05, text: "\"A date?\"", strength: 0.58 },
+    { t: 5.60, dur: 4.95, text: "\"Wait... what about downstairs? You told Mama Bear you'd come back down this evening.\"", strength: 0.60 },
+    { t: 19.35, dur: 3.90, text: "\"Okay, fair. Remembrance Day definitely doesn't count.\"", strength: 0.58 },
+    { t: 26.10, dur: 6.85, text: "\"And... I guess you're right about downstairs, too. We already caught her. Bigby said questioning doesn't start until morning anyway.\"", strength: 0.58 },
+    { t: 33.95, dur: 4.30, text: "\"Wait—are we actually going somewhere nice, or are you just looking for an excuse to get out of the apartment?\"", strength: 0.62 },
+    { t: 38.70, dur: 5.15, text: "\"Either way... you're washing your face first. I'm not taking you out looking like you just woke up on my skirt.\"", strength: 0.60 }
+  ]
+};
+
+// === SNAPPY REAL-TIME CRITICALLY DAMPED SPRING ===
+function smoothDamp(cur, target, key, smoothTime, dt) {
+  if (smoothTime <= 0.001 || dt <= 0) { springVel[key] = 0; return target; }
+  const omega = 2.0 / smoothTime, x = omega * dt;
+  const exp = 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = cur - target, vel = springVel[key] || 0;
+  const temp = (vel + omega * change) * dt;
+  springVel[key] = (vel - omega * temp) * exp;
+  return target + (change + temp) * exp;
+}
+function snapAllSprings() {
+  for (const k in springVel) springVel[k] = 0;
+  moodNames.forEach(k => liveMoods[k] = moodWeights[k] || 0);
+  FACE_KEYS.forEach(k => liveFace[k] = face[k]);
+  BODY_KEYS.forEach(k => liveBody[k] = body[k]);
+  for (const k in liveScriptBones) delete liveScriptBones[k];
+  for (const [bn, o] of Object.entries(targetScriptBones)) liveScriptBones[bn] = { ...o };
+}
+
+// === NATURAL SYLLABLE-PEAK LIP-SYNC COMPILER (UNHURRIED, COSINE-EASED, ZERO CHATTER!) ===
+function compileSpeechLine(text, startT, dur, strength = 0.60) {
+  const clean = text.replace(/["“”'’]/g, '').toLowerCase();
+  const tokens = clean.match(/\.\.\.|[—,-]|[?!.]|[a-z]+/g) || [];
+  const events = [];
+  for (const tk of tokens) {
+    if (tk === '...') { events.push({ ph: null, w: 3.6 }); continue; }
+    if (tk === '.' || tk === '?' || tk === '!') { events.push({ ph: null, w: 2.6 }); continue; }
+    if (tk === ',' || tk === '—' || tk === '-') { events.push({ ph: null, w: 1.6 }); continue; }
+    const word = tk;
+    // Word-initial strong bilabial / labiodental / dental closure
+    if (/^(m|b|p)/.test(word)) events.push({ ph: 'MM', w: 0.55, amp: 0.72 });
+    else if (/^(f|v|ph)/.test(word)) events.push({ ph: 'FV', w: 0.55, amp: 0.70 });
+    else if (/^th/.test(word)) events.push({ ph: 'TH', w: 0.55, amp: 0.68 });
+    else if (/^(sh|ch|j)/.test(word)) events.push({ ph: 'SH', w: 0.55, amp: 0.68 });
+    else if (/^w/.test(word)) events.push({ ph: 'U', w: 0.55, amp: 0.68 });
+
+    // Extract syllable vowel peaks only (strip trailing silent 'e' on longer words)
+    const core = (word.length > 3 && word.endsWith('e') && !/[aeiouy]e$/.test(word)) ? word.slice(0, -1) : word;
+    const vMatches = core.match(/[aeiouy]+/g) || ['a'];
+    vMatches.forEach((vg, idx) => {
+      let ph = 'AA';
+      if (/oo|ou|u/.test(vg)) ph = 'U';
+      else if (/ow|oa|au|aw|o/.test(vg)) ph = 'O';
+      else if (/ee|ea|ie/.test(vg)) ph = 'EE';
+      else if (/ai|ay|ey|i|y/.test(vg)) ph = 'I';
+      events.push({ ph, w: 1.25, amp: idx === 0 ? 1.0 : 0.84 });
+    });
+    if (/[mbp]$/.test(word)) events.push({ ph: 'MM', w: 0.48, amp: 0.65 });
+    events.push({ ph: null, w: 0.42 }); // Natural word breath gap
+  }
+
+  const totalW = events.reduce((s, x) => s + x.w, 0) || 1;
+  const keys = [];
+  let curT = startT, lastKeyT = -99;
+  for (const ev of events) {
+    const dt = (ev.w / totalW) * dur;
+    if (ev.ph && rigPhonemeDeltas[ev.ph] && (curT - lastKeyT >= 0.145 || ev.ph === 'MM')) {
+      const fadeIn = Math.min(0.11, Math.max(0.075, dt * 0.55));
+      const hold = Math.min(0.11, Math.max(0.035, dt * 0.42));
+      const fadeOut = Math.min(0.18, Math.max(0.11, dt * 0.85));
+      keys.push({ ph: ev.ph, t: curT, fadeIn, hold, fadeOut, c: strength * (ev.amp || 0.85) });
+      lastKeyT = curT;
+    }
+    curT += dt;
+  }
+  return { text, start: startT, end: startT + dur + 0.45, keys };
+}
+
+function evalPhonemeKey(k, t) {
+  const dt = t - k.t;
+  if (dt <= 0) return 0;
+  if (dt < k.fadeIn) return (0.5 - 0.5 * Math.cos((dt / k.fadeIn) * Math.PI)) * k.c;
+  if (dt < k.fadeIn + k.hold) return k.c;
+  const fo = dt - k.fadeIn - k.hold;
+  if (fo < k.fadeOut) return (0.5 + 0.5 * Math.cos((fo / k.fadeOut) * Math.PI)) * k.c;
+  return 0;
+}
+
+// === UI HELPERS ===
+function toast(msg) { const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2400); }
+const fmtPct = v => Math.round(v*100)+'%', fmtDeg = v => Math.round(v)+'°';
+function makeSliders(id, specs, obj) {
+  const root=document.getElementById(id); root.innerHTML='';
+  specs.forEach(s => {
+    const row=document.createElement('div'); row.className='slider-row';
+    const lbl=document.createElement('label'); lbl.textContent=s.label;
+    const inp=document.createElement('input'); inp.type='range'; inp.min=s.min; inp.max=s.max; inp.step=s.step; inp.value=obj[s.key]||0; inp.dataset.key=s.key;
+    const val=document.createElement('span'); val.textContent=s.fmt(obj[s.key]||0);
+    inp.addEventListener('input', ()=>{ obj[s.key]=parseFloat(inp.value); val.textContent=s.fmt(obj[s.key]); });
+    row.append(lbl,inp,val); root.append(row);
+  });
+}
+function syncSliders(id, obj, fmt) {
+  document.querySelectorAll(`#${id} input[type=range]`).forEach(inp => { const v=obj[inp.dataset.key]; if(v!==undefined){ inp.value=v; inp.nextElementSibling.textContent=fmt(v); } });
+}
+
+makeSliders('manualFaceSliders', [
+  {key:'browL',label:'Left Eyebrow',min:-0.5,max:0.5,step:0.02,fmt:fmtPct},{key:'browR',label:'Right Eyebrow',min:-0.5,max:0.5,step:0.02,fmt:fmtPct},
+  {key:'furrow',label:'Brow Furrow',min:0,max:0.6,step:0.02,fmt:fmtPct},{key:'squint',label:'Eyelid Squint',min:-0.3,max:0.8,step:0.02,fmt:fmtPct},
+  {key:'eyeX',label:'Eyes Left ↔ Right',min:-0.75,max:0.75,step:0.02,fmt:fmtPct},{key:'eyeY',label:'Eyes Down ↔ Up',min:-0.65,max:0.65,step:0.02,fmt:fmtPct},
+  {key:'jaw',label:'Jaw Open',min:0,max:0.5,step:0.02,fmt:fmtPct},
+  {key:'smirkL',label:'Mouth Corner L',min:-0.4,max:0.4,step:0.02,fmt:fmtPct},{key:'smirkR',label:'Mouth Corner R',min:-0.4,max:0.4,step:0.02,fmt:fmtPct},
+  {key:'hair',label:'Hair & Earrings',min:-0.6,max:0.6,step:0.02,fmt:fmtPct},
+], face);
+makeSliders('bodySliders', [
+  {key:'headYaw',label:'Head Turn',min:-45,max:45,step:1,fmt:fmtDeg},{key:'headPitch',label:'Head Nod',min:-25,max:25,step:1,fmt:fmtDeg},
+  {key:'headTilt',label:'Head Tilt',min:-25,max:25,step:1,fmt:fmtDeg},{key:'spineYaw',label:'Torso Twist',min:-35,max:35,step:1,fmt:fmtDeg},
+  {key:'spinePitch',label:'Torso Lean',min:-20,max:20,step:1,fmt:fmtDeg},{key:'armL',label:'Left Arm',min:-55,max:55,step:1,fmt:fmtDeg},
+  {key:'elbowL',label:'Left Elbow',min:-55,max:55,step:1,fmt:fmtDeg},{key:'armR',label:'Right Arm',min:-55,max:55,step:1,fmt:fmtDeg},
+  {key:'elbowR',label:'Right Elbow',min:-55,max:55,step:1,fmt:fmtDeg},
+], body);
+
+function applyStyle(style) {
+  if (style !== 'graphic') style = 'wolf';
+  document.querySelectorAll('#stylePills .pill').forEach(b => b.classList.toggle('active', b.dataset.style === style));
+  if (style === 'graphic') { G54.uGraphicBlack.value=0.78; G54.uInkThresh.value=0.085; G54.uBandLow.value=0.22; G54.uContrast.value=1.18; }
+  else { G54.uGraphicBlack.value=0.48; G54.uInkThresh.value=0.04; G54.uBandLow.value=0.30; G54.uContrast.value=1.12; }
+  document.getElementById('gBlackSlider').value = G54.uGraphicBlack.value;
+  document.getElementById('gBlackVal').textContent = Math.round(G54.uGraphicBlack.value*100) + '%';
+}
+function applyLighting(p) {
+  document.querySelectorAll('#lightPills .pill').forEach(b => b.classList.toggle('active', b.dataset.light === p));
+  if (p==='studio') { scene.background.set(0x18181c); floor.material.color.set(0x131317); G54.uKeyColor.value.setRGB(1,1,1); G54.uRimColor.value.setRGB(.95,.96,1); G54.uAmbientSky.value.setRGB(.36,.36,.38); G54.uAmbientGround.value.setRGB(.18,.18,.20); G54.uShadowTint.value.setRGB(.94,.94,.96); G54.uInkColor.value.setRGB(.03,.025,.035); }
+  else if (p==='office') { scene.background.set(0x130e14); floor.material.color.set(0x100b11); G54.uKeyColor.value.setRGB(1.02,.90,.78); G54.uRimColor.value.setRGB(.55,.72,1.05); G54.uAmbientSky.value.setRGB(.32,.30,.40); G54.uAmbientGround.value.setRGB(.14,.10,.16); G54.uShadowTint.value.setRGB(.70,.62,.80); G54.uInkColor.value.setRGB(.04,.02,.05); }
+  else if (p==='noir') { scene.background.set(0x0c0816); floor.material.color.set(0x0a0714); G54.uKeyColor.value.setRGB(.96,.88,.92); G54.uRimColor.value.setRGB(.95,.32,1.05); G54.uAmbientSky.value.setRGB(.28,.24,.42); G54.uAmbientGround.value.setRGB(.12,.08,.18); G54.uShadowTint.value.setRGB(.66,.56,.84); G54.uInkColor.value.setRGB(.04,.02,.05); }
+  else if (p==='rain') { scene.background.set(0x070c18); floor.material.color.set(0x060a14); G54.uKeyColor.value.setRGB(.74,.90,1.04); G54.uRimColor.value.setRGB(1.05,.25,.72); G54.uAmbientSky.value.setRGB(.24,.32,.48); G54.uAmbientGround.value.setRGB(.12,.07,.16); G54.uShadowTint.value.setRGB(.62,.64,.88); G54.uInkColor.value.setRGB(.03,.02,.05); }
+  else { scene.background.set(0x161214); floor.material.color.set(0x120e10); G54.uKeyColor.value.setRGB(1.00,.95,.88); G54.uRimColor.value.setRGB(.68,.82,1.00); G54.uAmbientSky.value.setRGB(.36,.35,.40); G54.uAmbientGround.value.setRGB(.16,.13,.16); G54.uShadowTint.value.setRGB(.74,.68,.78); G54.uInkColor.value.setRGB(.04,.02,.05); }
+  updateLightAngle();
+}
+function updateLightAngle() {
+  const r = lightAzimuth * Math.PI / 180;
+  G54.uKeyDir.value.set(Math.sin(r), 0.44, Math.cos(r)).normalize();
+  G54.uRimDir.value.set(-Math.sin(r), 0.32, -Math.cos(r)).normalize();
+}
+const _hp = new THREE.Vector3();
+function setCameraPreset(p, instant = false) {
+  document.querySelectorAll('#camPills .pill').forEach(b => b.classList.toggle('active', b.dataset.cam === p));
+  let hy = 1.53, hz = 0.01;
+  if (bones.head) { currentModel.updateMatrixWorld(true); bones.head.getWorldPosition(_hp); hy = _hp.y; hz = _hp.z; }
+  const m = {
+    closeup:  { pos:[0.06, hy+0.05, hz+0.72], tgt:[0, hy+0.02, hz], fov:23 },
+    portrait: { pos:[0.14, hy+0.02, hz+1.08], tgt:[0, hy-0.04, hz], fov:25 },
+    waist:    { pos:[0.18, hy-0.14, hz+1.92], tgt:[0, hy-0.28, hz], fov:28 },
+    full:     { pos:[0.14, hy*0.72, hz+3.20], tgt:[0, hy*0.58, hz], fov:28 },
+    side:     { pos:[-0.56, hy+0.02, hz+0.96], tgt:[0, hy-0.02, hz], fov:24 },
+  };
+  const c = m[p] || m.portrait;
+  if (instant) {
+    camera.position.set(...c.pos); controls.target.set(...c.tgt); camera.fov = c.fov; camera.updateProjectionMatrix();
+    document.getElementById('fovSlider').value = c.fov; document.getElementById('fovVal').textContent = c.fov + '°';
+  } else {
+    camLerp = { pos:new THREE.Vector3(...c.pos), tgt:new THREE.Vector3(...c.tgt), fov:c.fov, t:0 };
+  }
+}
+
+function makeTwauMaterial(orig) {
+  const mname = (orig?.name || '').toLowerCase();
+  const isEye = mname.includes('eyeblue'), isLash = mname.includes('eyelashes');
+  const isHands = mname.includes('hands'), isHead = mname === 'sk55_snow_head', isHair = mname.includes('hair');
+  const inkTex = orig?.aoMap || null;
+  if (inkTex) { inkTex.wrapS = inkTex.wrapT = isHead ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; inkTex.colorSpace = THREE.NoColorSpace; inkTex.needsUpdate = true; }
+  return new THREE.ShaderMaterial({
+    vertexShader: TWAU_VERT, fragmentShader: TWAU_FRAG,
+    side: (isLash || mname.includes('mouth')) ? THREE.DoubleSide : THREE.FrontSide,
+    transparent: isLash, depthWrite: !isLash,
+    uniforms: {
+      ...G54, uTex:{value:orig?.map||whiteTex}, uNmap:{value:orig?.normalMap||whiteTex}, uInkTex:{value:inkTex||whiteTex},
+      uHasNmap:{value:orig?.normalMap?1:0}, uHasInk:{value:inkTex?1:0}, uClampInk:{value:isHead?1:0},
+      uMatSpecScale:{value:isHair?1.0:(isHead?0.42:0.14)}, uIsEye:{value:isEye?1:0}, uIsLash:{value:isLash?1:0}, uAlphaCut:{value:isHands?0.5:0.04}
+    }
+  });
+}
+function buildOutlines(root) {
+  outlineMeshes.forEach(m => m.parent && m.parent.remove(m)); outlineMeshes = [];
+  const hullMat = new THREE.ShaderMaterial({
+    vertexShader: HULL_VERT, fragmentShader: HULL_FRAG, side: THREE.BackSide,
+    polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2,
+    uniforms: { uHull: hullUniform, uColor: hullColorUniform }
+  });
+  const toAdd = [];
+  root.traverse(obj => {
+    if (!obj.isSkinnedMesh) return;
+    const n = (obj.userData.origName || '').toLowerCase();
+    if (n.includes('eye') || n.includes('alpha') || n.includes('color_000') || n.includes('mouth') || n.includes('collar')) return;
+    const c = new THREE.SkinnedMesh(obj.geometry, hullMat);
+    c.userData.isOutline = true; c.bind(obj.skeleton, obj.bindMatrix); c.frustumCulled = false;
+    toAdd.push({ parent: obj.parent, mesh: c });
+  });
+  toAdd.forEach(({ parent, mesh }) => { parent.add(mesh); outlineMeshes.push(mesh); });
+}
+
+function parseTelltaleRig(rawRig) {
+  rigMoods = {}; moodNames = []; rigPhonemeDeltas = {}; rigGestures = {}; moodWeights = {}; liveMoods = {};
+  if (!rawRig) return;
+  for (const [mkey, bmap] of Object.entries(rawRig.moods || {})) {
+    const parsed = {};
+    for (const [bn, arr] of Object.entries(bmap))
+      parsed[bn] = { pos: new THREE.Vector3(arr[0], arr[1], arr[2]), quat: new THREE.Quaternion(arr[3], arr[4], arr[5], arr[6]).normalize() };
+    rigMoods[mkey] = parsed; moodNames.push(mkey); moodWeights[mkey] = 0; liveMoods[mkey] = 0;
+  }
+  moodNames.sort();
+  const defRaw = rawRig.phonemes?.default || {};
+  for (const [pkey, bmap] of Object.entries(rawRig.phonemes || {})) {
+    if (pkey === 'default') continue;
+    const deltas = {};
+    for (const [bn, arr] of Object.entries(bmap)) {
+      const def = defRaw[bn]; if (!def) continue;
+      const dPos = new THREE.Vector3(arr[0]-def[0], arr[1]-def[1], arr[2]-def[2]);
+      const qDef = new THREE.Quaternion(def[3], def[4], def[5], def[6]).normalize();
+      const qPh  = new THREE.Quaternion(arr[3], arr[4], arr[5], arr[6]).normalize();
+      const dQuat = qDef.invert().multiply(qPh).normalize();
+      if (dQuat.w < 0) dQuat.set(-dQuat.x, -dQuat.y, -dQuat.z, -dQuat.w);
+      if (dPos.length() > 1e-4 || 2*Math.acos(Math.min(1, dQuat.w)) > 0.002) deltas[bn] = { dPos, dQuat };
+    }
+    rigPhonemeDeltas[pkey] = deltas;
+  }
+  for (const [gkey, g] of Object.entries(rawRig.gestures || {})) {
+    const bOut = {};
+    for (const [bn, tr] of Object.entries(g.bones || {}))
+      bOut[bn] = { p: tr.p ? new Float32Array(tr.p) : null, r: tr.r ? new Float32Array(tr.r) : null };
+    rigGestures[gkey] = { dur: g.dur, nf: g.nf, add: g.add, bones: bOut };
+  }
+  makeSliders('moodSliders', moodNames.map(k => ({ key: k, label: k, min: 0, max: 1, step: 0.02, fmt: fmtPct })), moodWeights);
+  populateGestureList('');
+}
+
+function populateGestureList(f) {
+  const sel = document.getElementById('gestureSelect'); sel.innerHTML = '';
+  Object.keys(rigGestures).sort().filter(n => !f || n.toLowerCase().includes(f.toLowerCase())).forEach(n => {
+    const o = document.createElement('option'); o.value = n;
+    o.textContent = n.replace(/^sk55_|^snow_face_|^snow_headGesture_/, '').replace(/_add$/, '') + ` (${rigGestures[n].dur.toFixed(1)}s)`;
+    sel.append(o);
+  });
+}
+
+function populatePoseList(f) {
+  const sel = document.getElementById('animSelect'), prev = sel.value; sel.innerHTML = '';
+  allClipNames.filter(c => !f || c.name.toLowerCase().includes(f.toLowerCase())).forEach(c => {
+    const o = document.createElement('option'); o.value = c.name;
+    o.textContent = c.name.replace(/^idle_|^action_|^move_/, '') + ` (${c.dur.toFixed(1)}s)`;
+    sel.append(o);
+  });
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function syncPlayPauseBtn() {
+  const b = document.getElementById('btnPlayPause');
+  b.textContent = isPlaying ? '⏸ Pause' : '▶ Play'; b.classList.toggle('active', isPlaying);
+}
+
+// Smart loop-mode selector: calm idles PingPong, walks Repeat, one-shot actions/transitions clamp cleanly (ZERO 150° end-snaps!)
+function configureClipLoop(act, name) {
+  const lo = name.toLowerCase();
+  const isLoopWalk = lo.startsWith('move_') || lo === 'snow_walk' || lo === 'snow_jog' || lo === 'snow_walkupstairs' || lo.includes('foottap');
+  const isCalmIdle = lo.startsWith('idle_') && !isLoopWalk;
+  if (isCalmIdle) { act.setLoop(THREE.LoopPingPong, Infinity); act.clampWhenFinished = false; }
+  else if (isLoopWalk) { act.setLoop(THREE.LoopRepeat, Infinity); act.clampWhenFinished = false; }
+  else { act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; }
+}
+
+function playBaseClip(name, fade = 0.6, force = false) {
+  if (!mixer) return;
+  if (!force && name === activeClipName) return;
+  if (name === '__neutral__') { mixer.stopAllAction(); activeBaseAction = null; activeClipName = '__neutral__'; for (const k in bones) { bones[k].position.copy(boneRestPos[k]); bones[k].quaternion.copy(boneRestQuat[k]); basePos[k].copy(boneRestPos[k]); baseQuat[k].copy(boneRestQuat[k]); } return; }
+  const act = baseActions[name]; if (!act) return;
+  const effFade = isPlaying ? fade : 0;
+  configureClipLoop(act, name);
+  if (activeBaseAction && activeBaseAction !== act && effFade > 0) {
+    act.stopFading(); act.enabled = true; act.paused = false;
+    act.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).fadeIn(effFade).play();
+    activeBaseAction.fadeOut(effFade);
+  } else {
+    mixer.stopAllAction();
+    for (const k in bones) { bones[k].position.copy(boneRestPos[k]); bones[k].quaternion.copy(boneRestQuat[k]); basePos[k].copy(boneRestPos[k]); baseQuat[k].copy(boneRestQuat[k]); }
+    act.stopFading(); act.enabled = true; act.paused = false;
+    act.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+  }
+  activeBaseAction = act; activeClipName = name;
+  const sel = document.getElementById('animSelect');
+  if ([...sel.options].some(o => o.value === name)) sel.value = name;
+  document.getElementById('scrubSlider').max = Math.max(0.05, act.getClip().duration).toFixed(3);
+}
+
+// === CHOREOGRAPHY SCRIPT LOADER & EVALUATOR ===
+const lerpNum = (a, b, k) => (a ?? 0) + ((b ?? 0) - (a ?? 0)) * k;
+
+function loadScriptObj(obj, autoPlay = true, autoFrame = false) {
+  if (!obj || !Array.isArray(obj.beats) || obj.beats.length === 0) { toast('⚠️ Invalid script JSON'); return; }
+  activeScript = obj; activeScript.beats.sort((a, b) => (a.t || 0) - (b.t || 0));
+  activeScript.duration = Math.max(0.5, obj.duration || activeScript.beats[activeScript.beats.length - 1].t || 10);
+  compiledLines = (obj.lines || []).map(l => compileSpeechLine(l.text, l.t, l.dur || Math.max(1.2, l.text.split(/\s+/).length * 0.42), l.strength ?? 0.60));
+  scriptTime = 0; scriptPlaying = autoPlay; isPlaying = autoPlay; syncPlayPauseBtn();
+  document.getElementById('sceneScrub').max = activeScript.duration.toFixed(2);
+  document.getElementById('sceneScrub').value = 0;
+  if (obj.style) applyStyle(obj.style);
+  if (obj.lighting) applyLighting(obj.lighting);
+  if (obj.alive !== undefined) { aliveMode = !!obj.alive; const b = document.getElementById('btnAlive'); b.textContent = aliveMode ? '💓 Alive: ON' : '💓 Alive: OFF'; b.classList.toggle('active', aliveMode); }
+  evaluateScript(0, true); snapAllSprings();
+  if (autoFrame && mixer) {
+    for (const k in bones) { bones[k].position.copy(basePos[k]); bones[k].quaternion.copy(baseQuat[k]); }
+    if (activeBaseAction) mixer.update(0);
+    for (const k in bones) { basePos[k].copy(bones[k].position); baseQuat[k].copy(bones[k].quaternion); }
+    setCameraPreset('portrait', true);
+  }
+  toast('🎬 ' + (obj.title || 'Scene Ready'));
+}
+
+function evaluateScript(t, forceSnap = false) {
+  if (!activeScript) return;
+  const beats = activeScript.beats; let i0 = 0;
+  for (let i = 0; i < beats.length; i++) if ((beats[i].t || 0) <= t) i0 = i;
+  const i1 = Math.min(beats.length - 1, i0 + 1), b0 = beats[i0], b1 = beats[i1];
+  const span = Math.max(1e-4, (b1.t || 0) - (b0.t || 0));
+  const k = i0 === i1 ? 0 : Math.min(1, Math.max(0, (t - (b0.t || 0)) / span));
+
+  let targetPose = b0.pose, targetFade = b0.poseFade ?? 0.8;
+  for (let j = i0; j >= 0 && !targetPose; j--) targetPose = beats[j].pose;
+  if (targetPose) playBaseClip(targetPose, forceSnap ? 0 : targetFade);
+  if (mixer) mixer.timeScale = b0.poseSpeed ?? 1.0;
+
+  const m0 = b0.moods || b0.expressions || {}, m1 = b1.moods || b1.expressions || {};
+  moodNames.forEach(mk => {
+    const short = mk.replace(/[ABC]$/, '');
+    const v0 = m0[mk] ?? (mk.endsWith('A') ? m0[short] : 0) ?? 0;
+    const v1 = m1[mk] ?? (mk.endsWith('A') ? m1[short] : 0) ?? 0;
+    moodWeights[mk] = lerpNum(v0, v1, k);
+  });
+  FACE_KEYS.forEach(key => { face[key] = lerpNum(b0.face?.[key], b1.face?.[key], k); });
+  BODY_KEYS.forEach(key => { body[key] = lerpNum(b0.body?.[key], b1.body?.[key], k); });
+  targetScriptBones = {};
+  const bKeys = new Set([...Object.keys(b0.bones || {}), ...Object.keys(b1.bones || {})]);
+  bKeys.forEach(bn => {
+    const o0 = b0.bones?.[bn] || {}, o1 = b1.bones?.[bn] || {};
+    targetScriptBones[bn] = {
+      rx: lerpNum(o0.rx,o1.rx,k), ry: lerpNum(o0.ry,o1.ry,k), rz: lerpNum(o0.rz,o1.rz,k),
+      px: lerpNum(o0.px,o1.px,k), py: lerpNum(o0.py,o1.py,k), pz: lerpNum(o0.pz,o1.pz,k),
+    };
+  });
+}
+
+// === EXACT TELLTALE 4-LAYER FACERIG COMPOSITOR (ZERO SNAP FADE-OUTS!) ===
+const _v = new THREE.Vector3(), _pAcc = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _pq = new THREE.Quaternion(), ID_Q = new THREE.Quaternion();
+
+function applyGestureAt(clipName, localT, weight, fadeIn = 0.12, fadeOut = 0.28) {
+  const g = rigGestures[clipName];
+  if (!g || localT < 0 || localT > g.dur || weight <= 0.001) return;
+  const eIn = Math.max(fadeIn, Math.min(0.10, g.dur * 0.22));
+  const eOut = Math.max(fadeOut, Math.min(0.30, g.dur * 0.36));
+  let env = 1.0;
+  if (eIn > 0 && localT < eIn) env *= 0.5 - 0.5 * Math.cos((localT / eIn) * Math.PI);
+  if (eOut > 0 && localT > g.dur - eOut) env *= 0.5 - 0.5 * Math.cos(((g.dur - localT) / eOut) * Math.PI);
+  const w = weight * env; if (w <= 0.001) return;
+
+  const f = (localT / Math.max(1e-4, g.dur)) * (g.nf - 1);
+  const i0 = Math.min(g.nf - 1, Math.max(0, Math.floor(f))), i1 = Math.min(g.nf - 1, i0 + 1), u = f - i0;
+
+  for (const [bn, tr] of Object.entries(g.bones)) {
+    const b = bones[bn]; if (!b) continue;
+    if (tr.p) {
+      const o0 = i0 * 3, o1 = i1 * 3;
+      const px = tr.p[o0] + (tr.p[o1] - tr.p[o0]) * u;
+      const py = tr.p[o0+1] + (tr.p[o1+1] - tr.p[o0+1]) * u;
+      const pz = tr.p[o0+2] + (tr.p[o1+2] - tr.p[o0+2]) * u;
+      if (g.add) { b.position.x += px * w; b.position.y += py * w; b.position.z += pz * w; }
+      else b.position.lerp(_v.set(px, py, pz), w);
+    }
+    if (tr.r) {
+      const o0 = i0 * 4, o1 = i1 * 4;
+      _q0.set(tr.r[o0], tr.r[o0+1], tr.r[o0+2], tr.r[o0+3]);
+      _q1.set(tr.r[o1], tr.r[o1+1], tr.r[o1+2], tr.r[o1+3]);
+      if (_q0.dot(_q1) < 0) _q1.set(-_q1.x, -_q1.y, -_q1.z, -_q1.w);
+      _q0.slerp(_q1, u).normalize();
+      if (g.add) {
+        if (_q0.w < 0) _q0.set(-_q0.x, -_q0.y, -_q0.z, -_q0.w);
+        _q2.copy(ID_Q).slerp(_q0, w);
+        b.quaternion.multiply(_q2).normalize();
+      } else b.quaternion.slerp(_q0, w).normalize();
+    }
+  }
+}
+
+function rotBoneLive(name, ax, ay, az, rad) {
+  const b = bones[name]; if (!b || !b.parent || Math.abs(rad) < 1e-5) return;
+  b.parent.getWorldQuaternion(_pq).invert();
+  _v.set(ax, ay, az).normalize().applyQuaternion(_pq).normalize();
+  _q0.setFromAxisAngle(_v, rad); b.quaternion.premultiply(_q0).normalize();
+  b.updateMatrixWorld(true);
+}
+function moveBoneLive(name, dx, dy, dz) {
+  const b = bones[name]; if (!b || !b.parent || (dx===0 && dy===0 && dz===0)) return;
+  b.parent.getWorldQuaternion(_pq).invert();
+  _v.set(dx, dy, dz).applyQuaternion(_pq); b.position.add(_v);
+}
+
+const AUTO_BLINKS = [3.6, 8.2, 12.6, 17.1, 21.8, 26.4, 31.2, 36.1, 40.8];
+let activeSubtitleText = '';
+
+function applyTelltaleFaceRig(elapsed) {
+  if (!bones.head) return;
+
+  // LAYER 1: OFFICIAL 18 MOODS
+  let activeMoods = [], moodSum = 0;
+  for (const mk of moodNames) {
+    const w = liveMoods[mk] || 0;
+    if (w > 0.002 && rigMoods[mk]) { activeMoods.push([rigMoods[mk], w]); moodSum += w; }
+  }
+  if (moodSum > 0.002) {
+    const alpha = Math.min(1.0, moodSum);
+    const touched = new Set();
+    for (const [m] of activeMoods) for (const bn in m) touched.add(bn);
+    for (const bn of touched) {
+      const b = bones[bn]; if (!b) continue;
+      _pAcc.set(0, 0, 0);
+      let qx = 0, qy = 0, qz = 0, qw = 0, refQ = null, wBone = 0;
+      for (const [m, w] of activeMoods) {
+        const t = m[bn]; if (!t) continue;
+        _pAcc.addScaledVector(t.pos, w);
+        const s = (refQ && refQ.dot(t.quat) < 0) ? -w : w;
+        if (!refQ) refQ = t.quat;
+        qx += t.quat.x * s; qy += t.quat.y * s; qz += t.quat.z * s; qw += t.quat.w * s;
+        wBone += w;
+      }
+      if (wBone > 0.001) {
+        _pAcc.divideScalar(wBone); _q0.set(qx, qy, qz, qw).normalize();
+        const a = Math.min(1.0, alpha * (wBone / moodSum));
+        b.position.lerp(_pAcc, a); b.quaternion.slerp(_q0, a).normalize();
+      }
+    }
+  }
+
+  // LAYER 2: SYLLABLE-PEAK SCULPTED PHONEME LIP-SYNC
+  const phW = {}; activeSubtitleText = '';
+  if (activeScript && compiledLines.length > 0) {
+    for (const ln of compiledLines) {
+      if (scriptTime >= ln.start && scriptTime <= ln.end) activeSubtitleText = ln.text;
+      if (scriptTime >= ln.start - 0.05 && scriptTime <= ln.end + 0.2) {
+        for (const k of ln.keys) { const w = evalPhonemeKey(k, scriptTime); if (w > 0.002) phW[k.ph] = (phW[k.ph] || 0) + w; }
+      }
+    }
+  }
+  if (manualSpeak) {
+    const mt = elapsed - manualSpeak.wallStart;
+    if (mt <= manualSpeak.end) {
+      activeSubtitleText = manualSpeak.text;
+      for (const k of manualSpeak.keys) { const w = evalPhonemeKey(k, mt); if (w > 0.002) phW[k.ph] = (phW[k.ph] || 0) + w; }
+    } else manualSpeak = null;
+  }
+  let phTot = 0; for (const k in phW) phTot += phW[k];
+  if (phTot > 0.002) {
+    const norm = phTot > 1.0 ? (1.0 / phTot) : 1.0;
+    for (const [ph, rawW] of Object.entries(phW)) {
+      const w = rawW * norm, dmap = rigPhonemeDeltas[ph];
+      if (!dmap || w <= 0.002) continue;
+      for (const [bn, d] of Object.entries(dmap)) {
+        const b = bones[bn]; if (!b) continue;
+        b.position.addScaledVector(d.dPos, w);
+        _q0.copy(ID_Q).slerp(d.dQuat, w); b.quaternion.multiply(_q0).normalize();
+      }
+    }
+  }
+  const subEl = document.getElementById('subBox');
+  if (showSubs && activeSubtitleText && !isRecording) { subEl.textContent = activeSubtitleText; subEl.style.display = 'block'; }
+  else subEl.style.display = 'none';
+
+  // LAYER 3: 245 OFFICIAL TELLTALE ADDITIVE GESTURES (SIMULTANEOUS + SYNCED BLINKS!)
+  let scriptHasBlinkNear = false;
+  if (activeScript && Array.isArray(activeScript.gestures)) {
+    for (const g of activeScript.gestures) {
+      const gt = (scriptTime - (g.t || 0)) * (g.speed || 1.0);
+      const gd = rigGestures[g.clip]; if (!gd) continue;
+      if (g.clip.includes('blink') && Math.abs(scriptTime - (g.t || 0)) < 1.8) scriptHasBlinkNear = true;
+      if (gt >= 0 && gt <= gd.dur) applyGestureAt(g.clip, gt, g.w ?? 0.85, g.fadeIn ?? 0.14, g.fadeOut ?? 0.28);
+    }
+  }
+  manualGestures = manualGestures.filter(mg => {
+    const gt = (elapsed - mg.start) * (mg.speed || 1.0);
+    const gd = rigGestures[mg.clip]; if (!gd || gt > gd.dur) return false;
+    applyGestureAt(mg.clip, gt, mg.w ?? 0.9, mg.fadeIn ?? 0.10, mg.fadeOut ?? 0.28);
+    return true;
+  });
+
+  if (aliveMode && !scriptHasBlinkNear && rigGestures['snow_face_blink_add']) {
+    const blinkClock = activeScript ? scriptTime : elapsed;
+    const ct = blinkClock % 45.0;
+    for (const bt of AUTO_BLINKS) {
+      const dtB = ct - bt;
+      if (dtB >= 0 && dtB <= rigGestures['snow_face_blink_add'].dur) {
+        applyGestureAt('snow_face_blink_add', dtB, 0.90, 0.05, 0.10);
+        break;
+      }
+    }
+  }
+
+  // LAYER 4: LIVE PARENT-SPACE MANUAL & SCRIPT OFFSETS
+  const D = Math.PI / 180;
+  const needLive = aliveMode || BODY_KEYS.some(k=>Math.abs(liveBody[k])>0.01) || FACE_KEYS.some(k=>Math.abs(liveFace[k])>0.002) || Object.keys(liveScriptBones).length>0 || Object.keys(rawBoneOffsets).length>0;
+  if (needLive) {
+    currentModel.updateMatrixWorld(true);
+    if (aliveMode) {
+      const br = Math.sin(elapsed * 1.42);
+      rotBoneLive('spine2', 1,0,0, br * 0.40 * D); rotBoneLive('spine3', 1,0,0, -br * 0.65 * D);
+      rotBoneLive('shoulder_L', 0,0,1, br * 0.30 * D); rotBoneLive('shoulder_R', 0,0,1, -br * 0.30 * D);
+    }
+    rotBoneLive('spine2', 0,1,0, liveBody.spineYaw*0.5*D); rotBoneLive('spine3', 0,1,0, liveBody.spineYaw*0.5*D);
+    rotBoneLive('spine2', 1,0,0, liveBody.spinePitch*0.5*D); rotBoneLive('spine3', 1,0,0, liveBody.spinePitch*0.5*D);
+    rotBoneLive('neck', 0,1,0, liveBody.headYaw*0.35*D); rotBoneLive('head', 0,1,0, liveBody.headYaw*0.65*D);
+    rotBoneLive('neck', 1,0,0, liveBody.headPitch*0.35*D); rotBoneLive('head', 1,0,0, liveBody.headPitch*0.65*D);
+    rotBoneLive('head', 0,0,1, liveBody.headTilt*D);
+    rotBoneLive('arm_L', 0,0,1, liveBody.armL*D); rotBoneLive('elbow_L', 0,1,0, liveBody.elbowL*D);
+    rotBoneLive('arm_R', 0,0,1, -liveBody.armR*D); rotBoneLive('elbow_R', 0,1,0, -liveBody.elbowR*D);
+
+    if (liveFace.browL) { moveBoneLive('snow_browInner_L',0,liveFace.browL*0.004,0); moveBoneLive('snow_browCenter_L',0,liveFace.browL*0.005,0); moveBoneLive('snow_browOuter_L',0,liveFace.browL*0.004,0); }
+    if (liveFace.browR) { moveBoneLive('snow_browInner_R',0,liveFace.browR*0.004,0); moveBoneLive('snow_browCenter_R',0,liveFace.browR*0.005,0); moveBoneLive('snow_browOuter_R',0,liveFace.browR*0.004,0); }
+    if (liveFace.furrow > 0) { moveBoneLive('snow_browInner_L',-liveFace.furrow*0.0025,-liveFace.furrow*0.0035,0); moveBoneLive('snow_browInner_R',liveFace.furrow*0.0025,-liveFace.furrow*0.0035,0); }
+    if (liveFace.squint) { rotBoneLive('snow_eyeLidUpper_L',1,0,0,liveFace.squint*17*D); rotBoneLive('snow_eyeLidUpper_R',1,0,0,liveFace.squint*17*D); if (liveFace.squint > 0) { rotBoneLive('snow_eyeLidLower_L',1,0,0,-liveFace.squint*10*D); rotBoneLive('snow_eyeLidLower_R',1,0,0,-liveFace.squint*10*D); } }
+    if (liveFace.eyeX || liveFace.eyeY) { rotBoneLive('snow_eye_L',0,1,0,liveFace.eyeX*18*D); rotBoneLive('snow_eye_R',0,1,0,liveFace.eyeX*18*D); rotBoneLive('snow_eye_L',1,0,0,-liveFace.eyeY*12*D); rotBoneLive('snow_eye_R',1,0,0,-liveFace.eyeY*12*D); }
+    if (liveFace.jaw > 0) rotBoneLive('snow_jaw', 1,0,0, liveFace.jaw*14*D);
+    if (liveFace.smirkL) moveBoneLive('snow_mouthCorner_L', liveFace.smirkL*0.003, liveFace.smirkL*0.004, -Math.abs(liveFace.smirkL)*0.0015);
+    if (liveFace.smirkR) moveBoneLive('snow_mouthCorner_R', -liveFace.smirkR*0.003, liveFace.smirkR*0.004, -Math.abs(liveFace.smirkR)*0.0015);
+    if (liveFace.hair) { rotBoneLive('snow_hairFront1_R',0,0,1,liveFace.hair*12*D); rotBoneLive('snow_hairFront2_R',0,0,1,liveFace.hair*15*D); rotBoneLive('snow_hairFront_L',0,0,1,liveFace.hair*10*D); rotBoneLive('snow_earring_L',0,0,1,liveFace.hair*18*D); rotBoneLive('snow_earring_R',0,0,1,liveFace.hair*18*D); }
+
+    for (const map of [liveScriptBones, rawBoneOffsets]) {
+      for (const [bn, o] of Object.entries(map)) {
+        if (o.rx) rotBoneLive(bn,1,0,0,o.rx*D); if (o.ry) rotBoneLive(bn,0,1,0,o.ry*D); if (o.rz) rotBoneLive(bn,0,0,1,o.rz*D);
+        if (o.px||o.py||o.pz) moveBoneLive(bn,o.px*0.001,o.py*0.001,o.pz*0.001);
+      }
+    }
+  }
+}
+
+function stepSprings(dt) {
+  const fast = 0.03, moodT = scriptPlaying ? 0.11 : 0.03, bodT = scriptPlaying ? 0.13 : 0.035;
+  moodNames.forEach(k => liveMoods[k] = smoothDamp(liveMoods[k] || 0, moodWeights[k] || 0, 'm_'+k, moodT, dt));
+  FACE_KEYS.forEach(k => liveFace[k] = smoothDamp(liveFace[k], face[k], 'f_'+k, (k==='eyeX'||k==='eyeY')?fast:moodT, dt));
+  BODY_KEYS.forEach(k => liveBody[k] = smoothDamp(liveBody[k], body[k], 'b_'+k, bodT, dt));
+  const allBn = new Set([...Object.keys(liveScriptBones), ...Object.keys(targetScriptBones)]);
+  allBn.forEach(bn => {
+    if (!liveScriptBones[bn]) liveScriptBones[bn] = {rx:0,ry:0,rz:0,px:0,py:0,pz:0};
+    const t = targetScriptBones[bn] || {rx:0,ry:0,rz:0,px:0,py:0,pz:0};
+    for (const p of ['rx','ry','rz','px','py','pz']) liveScriptBones[bn][p] = smoothDamp(liveScriptBones[bn][p], t[p] || 0, `sb_${bn}_${p}`, bodT, dt);
+  });
+}
+
+// === RECORD VIDEO (WITH OPTIONAL BAKED SUBTITLES!) ===
+function startRecordingScene() {
+  if (isRecording) return;
+  if (!activeScript) {
+    try { loadScriptObj(JSON.parse(document.getElementById('scriptBox').value), true); }
+    catch { loadScriptObj(DATE_SCENE, true); }
+  }
+  recCanvas = document.createElement('canvas'); recCanvas.width = canvas.width; recCanvas.height = canvas.height;
+  recCtx = recCanvas.getContext('2d');
+  const mime = ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const stream = recCanvas.captureStream(30); recordedChunks = [];
+  mediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+  mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(recordedChunks, { type: mime || 'video/webm' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `SnowWhite_${(activeScript?.title||'Scene').replace(/[^a-zA-Z0-9]+/g,'_')}_${Date.now()}.${ext}`; a.click();
+    isRecording = false; recCanvas = null; recCtx = null;
+    document.getElementById('recBadge').style.display = 'none';
+    document.getElementById('dock').classList.remove('hidden-ui');
+    document.getElementById('topbar').style.display = 'flex';
+    toast(`🎬 Saved ${ext.toUpperCase()} (${(blob.size/1e6).toFixed(1)} MB)!`);
+  };
+  isRecording = true; scriptTime = 0; scriptPlaying = true; isPlaying = true;
+  document.getElementById('dock').classList.add('hidden-ui');
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('recBadge').style.display = 'block';
+  evaluateScript(0, true); snapAllSprings(); mediaRecorder.start(100);
+}
+
+function drawRecFrame() {
+  if (!recCtx) return;
+  recCtx.drawImage(canvas, 0, 0, recCanvas.width, recCanvas.height);
+  if (showSubs && activeSubtitleText) {
+    const pad = Math.round(recCanvas.width * 0.06), fs = Math.max(18, Math.round(recCanvas.width * 0.036));
+    recCtx.font = `700 ${fs}px system-ui, -apple-system, sans-serif`;
+    recCtx.textAlign = 'center'; recCtx.textBaseline = 'bottom';
+    const words = activeSubtitleText.split(' '), lines = []; let cur = '';
+    for (const w of words) {
+      const test = cur ? cur + ' ' + w : w;
+      if (recCtx.measureText(test).width > recCanvas.width - pad * 2) { lines.push(cur); cur = w; }
+      else cur = test;
+    }
+    if (cur) lines.push(cur);
+    const baseY = recCanvas.height - Math.round(recCanvas.height * 0.055);
+    const lh = Math.round(fs * 1.32), boxH = lines.length * lh + 18;
+    recCtx.fillStyle = 'rgba(8,7,14,0.72)'; recCtx.fillRect(pad * 0.5, baseY - boxH, recCanvas.width - pad, boxH);
+    recCtx.lineWidth = Math.max(3, Math.round(fs * 0.14)); recCtx.strokeStyle = '#000'; recCtx.fillStyle = '#f7f4ff';
+    lines.forEach((ln, idx) => { const y = baseY - 10 - (lines.length - 1 - idx) * lh; recCtx.strokeText(ln, recCanvas.width / 2, y); recCtx.fillText(ln, recCanvas.width / 2, y); });
+  }
+}
+
+// === MODEL LOADER (COLAB PREVIEW OR PRIVATE PHONE VAULT!) ===
+function openVaultDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('SnowWhiteTrueVault', 2);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('files')) r.result.createObjectStore('files'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function saveToVault(name, buf) {
+  const db = await openVaultDB();
+  return new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put({ name, buf }, 'snow_master'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+}
+async function loadFromVault() {
+  const db = await openVaultDB();
+  return new Promise((res, rej) => { const tx = db.transaction('files', 'readonly'); const req = tx.objectStore('files').get('snow_master'); req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error); });
+}
+
+const gltfLoader = new GLTFLoader();
+function onGltfReady(gltf, label) {
+  if (currentModel) {
+    scene.remove(currentModel); outlineMeshes = [];
+    bones = {}; boneRestPos = {}; boneRestQuat = {}; basePos = {}; baseQuat = {};
+    baseActions = {}; allClipNames = []; activeBaseAction = null; activeClipName = '';
+    activeScript = null; scriptPlaying = false; targetScriptBones = {};
+  }
+  currentModel = gltf.scene; scene.add(currentModel); currentModel.updateMatrixWorld(true);
+  currentModel.traverse(obj => {
+    if (obj.isMesh) {
+      obj.frustumCulled = false;
+      const mname = (obj.material?.name || '').toLowerCase();
+      obj.userData.origName = mname;
+      if (mname.includes('map_1px_alpha')) { obj.visible = false; return; }
+      obj.material = makeTwauMaterial(obj.material);
+    }
+    if (obj.isBone) { bones[obj.name] = obj; boneRestPos[obj.name] = obj.position.clone(); boneRestQuat[obj.name] = obj.quaternion.clone(); basePos[obj.name] = obj.position.clone(); baseQuat[obj.name] = obj.quaternion.clone(); }
+  });
+  buildOutlines(currentModel); populateBoneList('');
+  parseTelltaleRig(gltf.scene.userData?.telltaleRig || gltf.asset?.extras?.telltaleRig);
+  mixer = new THREE.AnimationMixer(currentModel);
+  const clips = gltf.animations || [];
+  clips.forEach(clip => {
+    const dur = Math.max(0.1, clip.duration || 0.5);
+    clip.tracks.forEach(tr => {
+      if (tr.times.length === 1) {
+        const vs = tr.getValueSize(), v2 = new tr.values.constructor(vs * 2);
+        v2.set(tr.values, 0); v2.set(tr.values, vs);
+        tr.times = new Float32Array([0, dur]); tr.values = v2;
+      }
+    });
+  });
+  allClipNames = clips.map(c => ({ name: c.name, dur: c.duration }));
+  clips.forEach(clip => { baseActions[clip.name] = mixer.clipAction(clip); });
+  populatePoseList('');
+  document.getElementById('scriptBox').value = JSON.stringify(DATE_SCENE, null, 2);
+  loadScriptObj(DATE_SCENE, true, true);
+  document.getElementById('loader').style.display = 'none';
+  toast(`🐺 ${label || 'All-5-Ep V3'} (${allClipNames.length} Poses · ${Object.keys(rigGestures).length} Gestures!)`);
+}
+
+function loadGlbBuffer(buf, label) {
+  document.getElementById('vaultBox').style.display = 'none';
+  document.getElementById('loaderSpin').style.display = 'block';
+  document.getElementById('loaderTxt').textContent = 'Parsing All-5-Episode FaceRig…';
+  document.getElementById('loader').style.display = 'flex';
+  gltfLoader.parse(buf, '', g => onGltfReady(g, label), err => {
+    document.getElementById('loaderSpin').style.display = 'none';
+    document.getElementById('loaderTxt').textContent = 'Error: ' + err.message;
+    document.getElementById('vaultBox').style.display = 'flex';
+  });
+}
+
+(async () => {
+  try {
+    const head = await fetch('./snow_master_v3.glb', { method: 'HEAD' });
+    if (head.ok) {
+      document.getElementById('loaderTxt').textContent = 'Loading All-5-Ep MasterV3…';
+      gltfLoader.load('./snow_master_v3.glb', g => onGltfReady(g, 'Snow All-5-Ep V3'),
+        xhr => { document.getElementById('loaderTxt').textContent = xhr.total ? `Loading Snow White… ${Math.round(xhr.loaded/xhr.total*100)}%` : `Loading Snow White… ${(xhr.loaded/1048576).toFixed(1)} MB`; });
+      return;
+    }
+  } catch {}
+  try {
+    const saved = await loadFromVault();
+    if (saved?.buf) { loadGlbBuffer(saved.buf, saved.name.replace(/\.glb$/i, '')); return; }
+  } catch {}
+  document.getElementById('loaderSpin').style.display = 'none';
+  document.getElementById('loaderTxt').textContent = '';
+  document.getElementById('vaultBox').style.display = 'flex';
+})();
+
+// === BONE PICKER & UI WIRING ===
+function populateBoneList(f) {
+  const sel=document.getElementById('boneSelect'), prev=sel.value; sel.innerHTML='';
+  Object.keys(bones).sort().filter(n=>!f||n.toLowerCase().includes(f.toLowerCase())).forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.append(o); });
+  if (prev && [...sel.options].some(o=>o.value===prev)) sel.value=prev;
+  loadBoneSliders();
+}
+function loadBoneSliders() {
+  const o=rawBoneOffsets[document.getElementById('boneSelect').value]||{rx:0,ry:0,rz:0,px:0,py:0,pz:0};
+  [['bRx','rx','°'],['bRy','ry','°'],['bRz','rz','°'],['bPx','px',''],['bPy','py',''],['bPz','pz','']].forEach(([id,k,u])=>{ document.getElementById(id).value=o[k]; document.getElementById(id+'V').textContent=o[k]+u; });
+}
+document.getElementById('boneSearch').addEventListener('input', e => populateBoneList(e.target.value));
+document.getElementById('boneSelect').addEventListener('change', loadBoneSliders);
+[['bRx','rx','°'],['bRy','ry','°'],['bRz','rz','°'],['bPx','px',''],['bPy','py',''],['bPz','pz','']].forEach(([id,k,u])=>{
+  document.getElementById(id).addEventListener('input', e => {
+    const n=document.getElementById('boneSelect').value; if(!n) return;
+    if (!rawBoneOffsets[n]) rawBoneOffsets[n]={rx:0,ry:0,rz:0,px:0,py:0,pz:0};
+    rawBoneOffsets[n][k]=parseFloat(e.target.value); document.getElementById(id+'V').textContent=e.target.value+u;
+  });
+});
+document.getElementById('btnResetBone').addEventListener('click', () => { delete rawBoneOffsets[document.getElementById('boneSelect').value]; loadBoneSliders(); toast('Bone reset'); });
+
+const glbInput = document.getElementById('glbInput');
+document.getElementById('btnPickFirst').addEventListener('click', () => glbInput.click());
+document.getElementById('btnSwapGlb').addEventListener('click', () => glbInput.click());
+glbInput.addEventListener('change', async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  const buf = await f.arrayBuffer(); await saveToVault(f.name, buf);
+  loadGlbBuffer(buf, f.name.replace(/\.glb$/i, '')); glbInput.value = '';
+});
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById('pane-'+b.dataset.tab).classList.add('active');
+  document.getElementById('sheet').classList.remove('collapsed'); document.getElementById('btnCollapse').textContent='▼';
+}));
+document.getElementById('btnCollapse').addEventListener('click', () => { const s=document.getElementById('sheet'); s.classList.toggle('collapsed'); document.getElementById('btnCollapse').textContent=s.classList.contains('collapsed')?'▲':'▼'; });
+document.getElementById('btnHideUi').addEventListener('click', () => { document.getElementById('dock').classList.add('hidden-ui'); document.getElementById('topbar').style.display='none'; document.getElementById('showUiBtn').style.display='block'; });
+document.getElementById('showUiBtn').addEventListener('click', () => { document.getElementById('dock').classList.remove('hidden-ui'); document.getElementById('topbar').style.display='flex'; document.getElementById('showUiBtn').style.display='none'; });
+document.getElementById('btnPhoto').addEventListener('click', () => { renderer.render(scene, camera); const a=document.createElement('a'); a.download=`SnowWhite_${Date.now()}.png`; a.href=canvas.toDataURL('image/png'); a.click(); toast('📸 Saved HD PNG!'); });
+
+document.getElementById('btnRunScript').addEventListener('click', () => { try { loadScriptObj(JSON.parse(document.getElementById('scriptBox').value), true, false); } catch (e) { toast('⚠️ Invalid JSON'); } });
+document.getElementById('btnFreezeScript').addEventListener('click', () => { scriptPlaying=!scriptPlaying; isPlaying=scriptPlaying; syncPlayPauseBtn(); document.getElementById('btnFreezeScript').textContent=scriptPlaying?'⏸ Freeze':'▶ Resume'; });
+document.getElementById('btnClearScript').addEventListener('click', () => { activeScript=null; scriptPlaying=false; compiledLines=[]; targetScriptBones={}; toast('Free Manual Mode'); });
+document.getElementById('btnAlive').addEventListener('click', e => { aliveMode=!aliveMode; e.target.textContent=aliveMode?'💓 Alive: ON':'💓 Alive: OFF'; e.target.classList.toggle('active',aliveMode); });
+document.getElementById('btnSubs').addEventListener('click', e => { showSubs=!showSubs; e.target.textContent=showSubs?'💬 Subs: ON':'💬 Subs: OFF'; e.target.classList.toggle('active',showSubs); });
+document.getElementById('btnRecord').addEventListener('click', startRecordingScene);
+document.getElementById('sceneScrub').addEventListener('input', e => { if (!activeScript) return; scriptPlaying=false; isPlaying=false; syncPlayPauseBtn(); scriptTime=parseFloat(e.target.value); document.getElementById('sceneTimeVal').textContent=scriptTime.toFixed(2)+'s'; evaluateScript(scriptTime, true); snapAllSprings(); });
+
+document.getElementById('btnSpeakNow').addEventListener('click', () => {
+  const txt = document.getElementById('speakInput').value.trim(); if (!txt) return;
+  const dur = Math.max(1.1, Math.min(12.0, txt.split(/\s+/).length * 0.42));
+  const compiled = compileSpeechLine(txt, 0, dur, 0.60);
+  compiled.wallStart = totalElapsed; manualSpeak = compiled;
+  toast('💬 Speaking (Syllable-Peak Lip-Sync)');
+});
+function fireManualGesture(name) {
+  if (!rigGestures[name]) { toast('Gesture not found'); return; }
+  manualGestures.push({ clip: name, start: totalElapsed, w: 0.90, speed: 1.0, fadeIn: 0.12, fadeOut: 0.28 });
+  toast('🎭 ' + name.replace(/^sk55_|^snow_face_|^snow_headGesture_/, '').replace(/_add$/, ''));
+}
+document.querySelectorAll('#quickGestures .pill').forEach(b => b.addEventListener('click', () => fireManualGesture(b.dataset.g)));
+document.getElementById('gestureSearch').addEventListener('input', e => populateGestureList(e.target.value));
+document.getElementById('btnFireGesture').addEventListener('click', () => fireManualGesture(document.getElementById('gestureSelect').value));
+
+document.getElementById('btnResetFace').addEventListener('click', () => { moodNames.forEach(k=>moodWeights[k]=0); FACE_KEYS.forEach(k=>face[k]=0); syncSliders('moodSliders',moodWeights,fmtPct); syncSliders('manualFaceSliders',face,fmtPct); toast('Face reset'); });
+document.getElementById('btnResetBody').addEventListener('click', () => { BODY_KEYS.forEach(k=>body[k]=0); syncSliders('bodySliders',body,fmtDeg); toast('Body reset'); });
+document.getElementById('poseSearch').addEventListener('input', e => populatePoseList(e.target.value));
+document.getElementById('animSelect').addEventListener('change', e => { activeScript=null; scriptPlaying=false; isPlaying=true; syncPlayPauseBtn(); playBaseClip(e.target.value, 0.14, true); });
+document.getElementById('btnStandPose').addEventListener('click', () => { activeScript=null; scriptPlaying=false; isPlaying=true; syncPlayPauseBtn(); playBaseClip('idle_snowStandA', 0.4, true); setTimeout(()=>setCameraPreset('portrait'), 120); });
+document.getElementById('btnSitSofa').addEventListener('click', () => { activeScript=null; scriptPlaying=false; isPlaying=true; syncPlayPauseBtn(); playBaseClip(baseActions['idle_snowSitInCab']?'idle_snowSitInCab':'idle_beautySitA', 0.4, true); setTimeout(()=>setCameraPreset('portrait'), 120); });
+document.getElementById('btnSitChair').addEventListener('click', () => { activeScript=null; scriptPlaying=false; isPlaying=true; syncPlayPauseBtn(); playBaseClip(baseActions['idle_beautySitA']?'idle_beautySitA':'idle_hollySitA', 0.4, true); setTimeout(()=>setCameraPreset('portrait'), 120); });
+document.getElementById('btnWalkPose').addEventListener('click', () => { activeScript=null; scriptPlaying=false; isPlaying=true; syncPlayPauseBtn(); playBaseClip('move_snowWalk', 0.4, true); setTimeout(()=>setCameraPreset('full'), 120); });
+document.getElementById('btnPlayPause').addEventListener('click', () => { if (!activeBaseAction && baseActions['idle_snowStandA']) playBaseClip('idle_snowStandA', 0, true); if (activeBaseAction && activeBaseAction.loop === THREE.LoopOnce && activeBaseAction.time >= activeBaseAction.getClip().duration - 0.03) { activeBaseAction.reset().play(); isPlaying = true; } else { isPlaying = !isPlaying; } if (activeBaseAction) { activeBaseAction.stopFading(); activeBaseAction.setEffectiveWeight(1); activeBaseAction.enabled=true; activeBaseAction.paused=false; } syncPlayPauseBtn(); });
+document.getElementById('scrubSlider').addEventListener('input', e => { activeScript=null; scriptPlaying=false; if (!activeBaseAction) playBaseClip(document.getElementById('animSelect').value||'idle_snowStandA',0,true); if (!activeBaseAction) return; isPlaying=false; syncPlayPauseBtn(); const val=parseFloat(e.target.value); activeBaseAction.stopFading(); activeBaseAction.enabled=true; activeBaseAction.paused=false; activeBaseAction.setEffectiveWeight(1); activeBaseAction.time=val; document.getElementById('scrubVal').textContent=val.toFixed(2)+'s'; });
+
+document.querySelectorAll('#stylePills .pill').forEach(b => b.addEventListener('click', () => applyStyle(b.dataset.style)));
+document.querySelectorAll('#lightPills .pill').forEach(b => b.addEventListener('click', () => applyLighting(b.dataset.light)));
+document.querySelectorAll('#camPills .pill').forEach(b => b.addEventListener('click', () => setCameraPreset(b.dataset.cam)));
+document.getElementById('inkLineSlider').addEventListener('input', e => { G54.uInkLineStrength.value=parseFloat(e.target.value); document.getElementById('inkLineVal').textContent=Math.round(G54.uInkLineStrength.value*100)+'%'; });
+document.getElementById('gBlackSlider').addEventListener('input', e => { G54.uGraphicBlack.value=parseFloat(e.target.value); document.getElementById('gBlackVal').textContent=Math.round(G54.uGraphicBlack.value*100)+'%'; });
+document.getElementById('outlineSlider').addEventListener('input', e => { const v=parseFloat(e.target.value); hullUniform.value.x=v; document.getElementById('outlineVal').textContent=(v*1000).toFixed(1); outlineMeshes.forEach(m=>m.visible=v>0.00005); });
+document.getElementById('eyePopSlider').addEventListener('input', e => { G54.uEyePop.value=parseFloat(e.target.value); document.getElementById('eyePopVal').textContent=Math.round(G54.uEyePop.value*100)+'%'; });
+document.getElementById('lightAngle').addEventListener('input', e => { lightAzimuth=parseFloat(e.target.value); document.getElementById('lightAngleVal').textContent=lightAzimuth+'°'; updateLightAngle(); });
+document.getElementById('fovSlider').addEventListener('input', e => { camera.fov=parseFloat(e.target.value); camera.updateProjectionMatrix(); document.getElementById('fovVal').textContent=camera.fov+'°'; });
+
+window.addEventListener('resize', () => { camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); hullUniform.value.w=camera.aspect; renderer.setSize(window.innerWidth,window.innerHeight); });
+
+const clock = new THREE.Clock(); let totalElapsed = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05); totalElapsed += dt;
+  if (activeScript && scriptPlaying) {
+    scriptTime += dt;
+    if (isRecording) {
+      document.getElementById('recBadge').textContent = `● REC ${scriptTime.toFixed(1)}s / ${activeScript.duration.toFixed(1)}s`;
+      if (scriptTime >= activeScript.duration) {
+        scriptTime = activeScript.duration; evaluateScript(scriptTime);
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        scriptPlaying = false;
+      } else evaluateScript(scriptTime);
+    } else {
+      if (scriptTime > activeScript.duration) scriptTime -= activeScript.duration;
+      evaluateScript(scriptTime);
+    }
+    document.getElementById('sceneScrub').value = scriptTime;
+    document.getElementById('sceneTimeVal').textContent = scriptTime.toFixed(1) + 's';
+  }
+  stepSprings(dt);
+  if (mixer) {
+    for (const k in bones) { bones[k].position.copy(basePos[k]); bones[k].quaternion.copy(baseQuat[k]); bones[k].scale.set(1,1,1); }
+    if (activeBaseAction) {
+      if (isPlaying) {
+        mixer.update(dt);
+        const dur = Math.max(0.05, activeBaseAction.getClip().duration);
+        const ct = Math.min(dur, Math.max(0, activeBaseAction.time % dur));
+        document.getElementById('scrubSlider').value = ct; document.getElementById('scrubVal').textContent = ct.toFixed(2) + 's';
+      } else { activeBaseAction.stopFading(); activeBaseAction.setEffectiveWeight(1); mixer.update(0); }
+    }
+    for (const k in bones) { basePos[k].copy(bones[k].position); baseQuat[k].copy(bones[k].quaternion); }
+    applyTelltaleFaceRig(totalElapsed);
+  }
+  if (camLerp) {
+    camLerp.t = Math.min(1, camLerp.t + dt * 3.5); const k = 1 - Math.pow(1 - camLerp.t, 3);
+    camera.position.lerp(camLerp.pos, k); controls.target.lerp(camLerp.tgt, k);
+    camera.fov = THREE.MathUtils.lerp(camera.fov, camLerp.fov, k); camera.updateProjectionMatrix();
+    if (camLerp.t >= 1) camLerp = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  if (isRecording) drawRecFrame();
+}
+applyLighting('office');
+animate();
+</script>
+</body>
+</html>
